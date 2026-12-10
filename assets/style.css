@@ -66,6 +66,8 @@ button, input, textarea { font: inherit; color: inherit; }
   pointer-events: none;
 }
 
+.topbar.narrow .topbar-inner { max-width: 640px; }
+
 /* ---------- Stage ---------- */
 main { max-width: 640px; margin: 0 auto; padding: 32px 24px 140px; min-height: calc(100vh - 60px); }
 .screen { animation: slideIn 380ms var(--ease) both; }
@@ -152,7 +154,7 @@ textarea { height: 160px; padding: 12px 14px; resize: vertical; line-height: 1.5
   border-top: 1px solid var(--divider);
   padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
 }
-.nav-inner { max-width: 640px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+.nav-inner { max-width: 592px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
 .btn {
   height: 48px; padding: 0 28px;
   border: 1px solid transparent; border-radius: 0;

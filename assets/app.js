@@ -68,6 +68,8 @@
       if (draft && draft.profile) { state.profile = draft.profile; state.answers = draft.answers || {}; }
       var done = load(storeKey + '-submitted');
       if (AGENT_TOKEN) prefill();
+      // Warm the image cache so info-screen visuals are ready when they slide in.
+      ['image%208.jpg', 'image%2017.png', 'image%201.png', 'image%2010.jpeg', 'image%202.png'].forEach(function (f) { new Image().src = IMG + f; });
       if (done && !PREVIEW) renderReturning(done);
       else render();
     })
@@ -98,6 +100,7 @@
 
     if (PREVIEW && s.type !== 'end') html += viewSuggest(s);
 
+    $toast.classList.remove('show');
     $stage.innerHTML = '<section class="screen' + (state.dir < 0 ? ' back' : '') + ' ' + esc(s.type) + '">' + html + '</section>';
     window.scrollTo(0, 0);
 
