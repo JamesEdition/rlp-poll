@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Poll results</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Prata&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    body { background: #fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 96px; }
+    .wrap h1 { font-size: 36px; margin-bottom: 6px; }
+    .sub { color: var(--mid); margin: 0 0 36px; }
+    h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 56px 0 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+    .kpi { padding: 22px 20px 20px 0; }
+    .kpi + .kpi { border-left: 1px solid var(--divider); padding-left: 20px; }
+    .kpi .v { font-family: var(--serif); font-size: 40px; line-height: 1.1; }
+    .kpi .l { font-size: 13px; color: var(--mid); margin-top: 6px; }
+    .kpi .s { font-size: 12px; color: var(--light); margin-top: 4px; }
+    .kpi.gold .v { color: #8a7444; }
+    .q { padding: 22px 0; border-bottom: 1px solid var(--divider); }
+    .q h3 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+    .q .meta { font-size: 12px; color: var(--light); margin-bottom: 14px; }
+    .bar { display: grid; grid-template-columns: minmax(140px, 320px) 1fr 70px; gap: 14px; align-items: center; font-size: 14px; padding: 5px 0; }
+    .bar .track { height: 10px; background: var(--near-white); border-radius: 2px; overflow: hidden; }
+    .bar .fill { height: 100%; background: var(--teal); }
+    .bar.top .fill { background: var(--gold); }
+    .bar .n { color: var(--mid); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 12px; font-weight: 500; color: var(--mid); padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    td.quote { font-family: var(--serif); font-size: 17px; line-height: 1.45; }
+    .empty { color: var(--light); font-size: 14px; padding: 12px 0; }
+    .pill { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 20px; background: var(--off-white); color: var(--mid); }
+    .pill.wait { background: #fdf3e3; color: #8a5a12; }
+    .scroll { overflow-x: auto; }
+    @media (max-width: 640px) {
+      .bar { grid-template-columns: 1fr 60px; }
+      .bar .track { grid-column: 1 / -1; order: 3; }
+      .kpi + .kpi { border-left: 0; padding-left: 0; border-top: 1px solid var(--divider); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img src="assets/je-logo.svg" alt="JamesEdition">
+      <span class="for">for Royal LePage Real Estate Associates</span>
+    </div>
+  </header>
+  <div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var key = new URLSearchParams(location.search).get('key') || '';
+  if (!key) return; // no key: show nothing
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function optId(o) { return typeof o === 'string' ? o : o.id; }
+  function optLabel(o) { return typeof o === 'string' ? o : o.label; }
+  function fmtTime(t) {
+    if (!t) return '–';
+    var d = new Date(t);
+    return d.toLocaleString('en-CA', { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' Toronto';
+  }
+  function num(n) { return Math.round(n * 10) / 10; }
+
+  fetch('questions.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (q) {
+    return fetch(q.settings.results_url + '?key=' + encodeURIComponent(key), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) { if (data && data.ok) draw(q, data); });
+  }).catch(function () {});
+
+  function draw(q, data) {
+    var rows = (data.responses || []).map(function (r) {
+      var a = {}; try { a = JSON.parse(r.answers_json || '{}'); } catch (e) {}
+      return { name: r.name, email: r.email, team: r.team, at: r.submitted_at, answers: a, token: r.agent_token };
+    });
+    var n = rows.length;
+    var last = rows.reduce(function (m, r) { return !m || r.at > m ? r.at : m; }, null);
+    var questions = q.screens.filter(function (s) { return s.type === 'single' || s.type === 'multi' || s.type === 'text'; });
+    var byId = {}; questions.forEach(function (s) { byId[s.id] = s; });
+
+    function counts(s) {
+      var c = {}; s.options.forEach(function (o) { c[optId(o)] = 0; });
+      var answered = 0;
+      rows.forEach(function (r) {
+        var a = r.answers[s.id]; if (a == null) return;
+        answered++;
+        (Array.isArray(a) ? a : [a]).forEach(function (v) { c[v] = (c[v] || 0) + 1; });
+      });
+      return { c: c, answered: answered };
+    }
+    function estimate(s) {
+      if (!s || !s.estimate) return null;
+      var low = 0, mid = 0, high = 0, openEnded = 0, answered = 0;
+      rows.forEach(function (r) {
+        var i = s.options.map(optId).indexOf(r.answers[s.id]);
+        if (i < 0) return;
+        answered++;
+        low += s.estimate.low[i]; mid += s.estimate.mid[i]; high += s.estimate.high[i];
+        if (i === s.options.length - 1) openEnded++;
+      });
+      return { low: low, mid: mid, high: high, openEnded: openEnded, answered: answered, top: optLabel(s.options[s.options.length - 1]) };
+    }
+
+    var est = estimate(byId.q3_active);
+    var est27 = estimate(byId.q4_expected);
+    var thr = byId.q2_threshold ? counts(byId.q2_threshold) : null;
+    var thrTop = null;
+    if (thr) Object.keys(thr.c).forEach(function (k) { if (!thrTop || thr.c[k] > thr.c[thrTop]) thrTop = k; });
+
+    var h = '<h1>Poll Results</h1><p class="sub">Shape your 2027 JamesEdition membership · Counts only, preview answers excluded</p>';
+    h += '<div class="kpis">' +
+      kpi(n, 'responses received', 'Last: ' + fmtTime(last)) +
+      (est ? kpi(num(est.mid), 'luxury listings active today', 'Range ' + est.low + ' to ' + est.high + ' · ' + est.openEnded + ' agent' + (est.openEnded === 1 ? '' : 's') + ' answered ' + esc(est.top), true) : '') +
+      (thrTop && thr.answered ? kpi(esc(thrTop), 'luxury bar most agents chose', thr.c[thrTop] + ' of ' + thr.answered) : '') +
+      (est27 ? kpi(num(est27.mid), 'listings expected in 2027', 'Range ' + est27.low + ' to ' + est27.high) : '') +
+      '</div>';
+    h += '<p class="meta" style="font-size:12px;color:var(--light);margin-top:10px">Listing estimate: each answer counted at its bucket midpoint (today: 0, 1, 2.5, 5, 8). The range counts each bucket at its lowest and highest value, with 7+ as 7 to 10.</p>';
+
+    h += '<h2>Answers by Question</h2>';
+    questions.forEach(function (s) {
+      if (s.type === 'text') return;
+      var r = counts(s);
+      var max = 0; Object.keys(r.c).forEach(function (k) { if (r.c[k] > max) max = r.c[k]; });
+      h += '<div class="q"><h3>' + esc(s.title) + '</h3><div class="meta">' + r.answered + ' answered' + (s.type === 'multi' ? ' · several answers allowed' + (s.max ? ' (up to ' + s.max + ')' : '') : '') + '</div>';
+      s.options.forEach(function (o) {
+        var c = r.c[optId(o)] || 0;
+        var w = r.answered ? (c / r.answered * 100) : 0;
+        h += '<div class="bar' + (c && c === max ? ' top' : '') + '"><span>' + esc(optLabel(o)) + '</span><span class="track"><span class="fill" style="display:block;width:' + w + '%"></span></span><span class="n">' + c + ' of ' + r.answered + '</span></div>';
+      });
+      h += '</div>';
+    });
+
+    var texts = questions.filter(function (s) { return s.type === 'text'; });
+    texts.forEach(function (s) {
+      h += '<h2>' + esc(s.title) + '</h2>';
+      var list = rows.filter(function (r) { return r.answers[s.id]; });
+      h += list.length ? '<table><tbody>' + list.map(function (r) {
+        return '<tr><td style="width:200px"><strong>' + esc(r.name) + '</strong><br><span style="color:var(--light);font-size:12px">' + esc(r.team) + '</span></td><td class="quote">“' + esc(r.answers[s.id]) + '”</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="empty">No comments yet.</p>';
+    });
+
+    h += '<h2>Respondents</h2><div class="scroll"><table><thead><tr><th>Name</th><th>Team</th><th>Email</th><th>Submitted</th></tr></thead><tbody>';
+    rows.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).forEach(function (r) {
+      h += '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.team) + '</td><td>' + esc(r.email) + '</td><td>' + fmtTime(r.at) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    if (!rows.length) h += '<p class="empty">No responses yet.</p>';
+
+    var agents = data.agents || [];
+    if (agents.length) {
+      var voted = {}; rows.forEach(function (r) { voted[(r.email || '').toLowerCase()] = 1; });
+      var waiting = agents.filter(function (a) { return !voted[(a.email || '').toLowerCase()]; });
+      h += '<h2>Not Voted Yet</h2>';
+      h += waiting.length ? '<div class="scroll"><table><thead><tr><th>Name</th><th>Team</th><th>Email</th><th></th></tr></thead><tbody>' + waiting.map(function (a) {
+        return '<tr><td>' + esc(a.name) + '</td><td>' + esc(a.team) + '</td><td>' + esc(a.email) + '</td><td><span class="pill wait">Waiting</span></td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="empty">Everyone on the list has voted.</p>';
+    }
+
+    var fb = data.feedback || [];
+    var screenTitle = {}; q.screens.forEach(function (s, i) { screenTitle[s.id] = (i) + '. ' + s.title; });
+    h += '<h2>Preview Feedback</h2>';
+    h += fb.length ? '<div class="scroll"><table><thead><tr><th>Screen</th><th>Note</th><th>From</th><th>When</th></tr></thead><tbody>' + fb.map(function (f) {
+      return '<tr><td style="width:240px">' + esc(screenTitle[f.screen_id] || f.screen_id) + '</td><td>' + esc(f.note) + '</td><td>' + esc(f.author || '–') + '</td><td style="white-space:nowrap">' + fmtTime(f.submitted_at) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<p class="empty">No preview notes yet.</p>';
+
+    app.innerHTML = h;
+  }
+  function kpi(v, l, s, gold) {
+    return '<div class="kpi' + (gold ? ' gold' : '') + '"><div class="v">' + v + '</div><div class="l">' + l + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>';
+  }
+})();
+</script>
+</body>
+</html>

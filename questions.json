@@ -1,0 +1,157 @@
+{
+  "version": "2026-12-10",
+  "settings": {
+    "submit_url": "https://james-edition.app.n8n.cloud/webhook/rlp-poll-submit",
+    "results_url": "https://james-edition.app.n8n.cloud/webhook/rlp-poll-results",
+    "agent_url": "https://james-edition.app.n8n.cloud/webhook/rlp-poll-agent",
+    "client_name": "Royal LePage Real Estate Associates",
+    "storage_key": "rlp-poll-2027"
+  },
+  "screens": [
+    {
+      "id": "welcome",
+      "type": "welcome",
+      "title": "Shape Your 2027 JamesEdition Membership",
+      "body": "Royal LePage Real Estate Associates × JamesEdition",
+      "note": "Your answers are shared with your brokerage leadership and JamesEdition.",
+      "time": "About 3 minutes"
+    },
+    {
+      "id": "info_marketplace",
+      "type": "info",
+      "visual": "stats",
+      "title": "The World's Largest Luxury Marketplace",
+      "body": "800k+ listings in 150+ countries. 2.8M visitors a month, and 1 in 4 of them are in the US.",
+      "stats": [
+        { "value": "800k+", "label": "listings" },
+        { "value": "150+", "label": "countries" },
+        { "value": "2.8M", "label": "visitors a month" },
+        { "value": "1 in 4", "label": "visitors from the US" }
+      ]
+    },
+    {
+      "id": "q1_buyers",
+      "type": "multi",
+      "title": "Which buyers do you most want to reach?",
+      "body": "Pick all that apply.",
+      "options": ["Greater Toronto Area", "Rest of Canada", "United States", "Europe", "Middle East", "Asia"],
+      "required": true
+    },
+    {
+      "id": "info_threshold",
+      "type": "info",
+      "visual": "threshold",
+      "title": "JamesEdition Accepts Homes from About CAD 670,000",
+      "body": "That's USD 490,000. Your brokerage can set its own bar above that."
+    },
+    {
+      "id": "q2_threshold",
+      "type": "single",
+      "title": "What should count as luxury at our brokerage?",
+      "options": ["CAD 1M+", "CAD 1.5M+", "CAD 2M+", "CAD 3M+", "CAD 5M+"],
+      "required": true
+    },
+    {
+      "id": "q3_active",
+      "type": "single",
+      "title": "How many of your listings are active today above that level?",
+      "options": ["0", "1", "2–3", "4–6", "7+"],
+      "estimate": { "low": [0, 1, 2, 4, 7], "mid": [0, 1, 2.5, 5, 8], "high": [0, 1, 3, 6, 10] },
+      "required": true
+    },
+    {
+      "id": "q4_expected",
+      "type": "single",
+      "title": "How many do you expect to list in 2027 above that level?",
+      "options": ["0", "1–2", "3–5", "6–10", "10+"],
+      "estimate": { "low": [0, 1, 3, 6, 10], "mid": [0, 1.5, 4, 8, 12], "high": [0, 2, 5, 10, 15] },
+      "required": true
+    },
+    {
+      "id": "info_branding",
+      "type": "info",
+      "visual": "listing",
+      "title": "Your Name on Every Listing",
+      "body": "Each property shows the brokerage logo plus the agent's name and photo. Buyers contact the agent directly."
+    },
+    {
+      "id": "q5_priorities",
+      "type": "multi",
+      "max": 2,
+      "title": "What matters most to you?",
+      "body": "Pick up to 2.",
+      "options": [
+        "Reaching international buyers",
+        "The brokerage brand",
+        "My personal brand",
+        "Winning listing presentations (\"your home will be on JamesEdition\")"
+      ],
+      "required": true
+    },
+    {
+      "id": "info_promoted",
+      "type": "info",
+      "visual": "promoted",
+      "title": "Promoted Listings",
+      "body": "Promoted listings appear at the top of search results in their area."
+    },
+    {
+      "id": "q6_top_position",
+      "type": "single",
+      "title": "For your best listings, would you want a top position?",
+      "options": ["Yes, for every luxury listing", "Only for exceptional ones", "Not needed"],
+      "required": true
+    },
+    {
+      "id": "info_newsletter",
+      "type": "info",
+      "visual": "newsletter",
+      "image": "",
+      "title": "Our Weekly Newsletter Reaches 1.3M Subscribers",
+      "body": "Editorial pieces written by our copywriters: standout homes, market insights and broker interviews."
+    },
+    {
+      "id": "q7_newsletter_content",
+      "type": "multi",
+      "exclusive": ["None"],
+      "title": "What would you like to appear in it in 2027?",
+      "body": "Pick all that apply.",
+      "options": [
+        "An exceptional listing of mine",
+        "An interview positioning me as the expert on my market",
+        "A luxury market report on Oakville, Port Credit or Mineola",
+        "A feature on our brokerage",
+        "None"
+      ],
+      "required": true
+    },
+    {
+      "id": "q8_newsletter_frequency",
+      "type": "single",
+      "title": "How often should our brokerage appear in the newsletter?",
+      "options": ["Once a year", "Twice a year", "Every quarter", "Let JamesEdition recommend"],
+      "required": true
+    },
+    {
+      "id": "q9_upload",
+      "type": "single",
+      "title": "How should your listings get onto JamesEdition?",
+      "options": ["Automatically, I don't want to do anything", "Our in-house team uploads them", "I'll upload them myself"],
+      "required": true
+    },
+    {
+      "id": "q10_other",
+      "type": "text",
+      "title": "Anything you'd want from JamesEdition that we haven't mentioned?",
+      "body": "Optional.",
+      "maxLength": 500,
+      "required": false
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "title": "Thank You",
+      "body": "Gina will share the results with the advisory board."
+    }
+  ]
+}

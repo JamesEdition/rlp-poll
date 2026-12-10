@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Shape your 2027 JamesEdition membership</title>
+  <meta name="description" content="A 3-minute poll for the luxury agents of Royal LePage Real Estate Associates.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://assets.jamesedition.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Prata&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img src="assets/je-logo.svg" alt="JamesEdition">
+      <span class="for" id="for-line">for Royal LePage Real Estate Associates</span>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  </header>
+
+  <main id="stage" aria-live="polite"></main>
+
+  <nav class="nav" id="nav" hidden>
+    <div class="nav-inner">
+      <button class="btn btn-ghost" id="back" type="button" aria-label="Back">Back</button>
+      <button class="btn btn-primary" id="next" type="button">Continue</button>
+      <span class="kbd" id="kbd">or press Enter ↵</span>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
