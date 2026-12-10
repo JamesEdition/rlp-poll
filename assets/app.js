@@ -5,7 +5,6 @@
   var IMG = 'https://assets.jamesedition.com/images/';
   var params = new URLSearchParams(location.search);
   var PREVIEW = params.get('preview') === '1';
-  var AGENT_TOKEN = (params.get('a') || '').slice(0, 64);
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   var cfg, screens, storeKey;
@@ -67,7 +66,6 @@
       var draft = load(storeKey + '-draft');
       if (draft && draft.profile) { state.profile = draft.profile; state.answers = draft.answers || {}; }
       var done = load(storeKey + '-submitted');
-      if (AGENT_TOKEN) prefill();
       // Warm the image cache so info-screen visuals are ready when they slide in.
       ['image%208.jpg', 'image%2017.png', 'image%201.png', 'image%2010.jpeg', 'image%202.png'].forEach(function (f) { new Image().src = IMG + f; });
       if (done && !PREVIEW) renderReturning(done);
@@ -77,17 +75,6 @@
       $stage.innerHTML = '<h1>Something went wrong</h1><p class="lead">Please reload the page.</p>';
     });
 
-  function prefill() {
-    if (!cfg.agent_url) return;
-    fetch(cfg.agent_url + '?a=' + encodeURIComponent(AGENT_TOKEN))
-      .then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (j) {
-        if (!j || !j.email) return;
-        ['name', 'email', 'team'].forEach(function (k) { if (j[k] && !state.profile[k]) state.profile[k] = j[k]; });
-        if (screens[state.index].type === 'welcome') render();
-      })
-      .catch(function () {});
-  }
 
   /* ---------- Rendering ---------- */
   function render() {
@@ -137,7 +124,8 @@
       field('email', 'Email', 'email', p.email, 'email') +
       field('team', 'Team', 'text', p.team, 'organization-title') +
       '<p class="shared-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#878787" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' + esc(s.note) + '</p>' +
-      '<p class="meta">' + esc(s.time) + '</p>';
+      (s.once ? '<p class="shared-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#878787" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>' + esc(s.once) + '</p>' : '') +
+      '<p class="meta">' + esc(s.time) + (cfg.deadline ? ' · Please answer by ' + esc(cfg.deadline) : '') + '</p>';
   }
   function field(id, label, type, val, ac) {
     return '<div class="field"><label for="f-' + id + '">' + label + '</label>' +
@@ -371,7 +359,7 @@
     $next.textContent = 'Sending…';
     var answers = cleanAnswers();
     var profile = { name: state.profile.name.trim(), email: state.profile.email.trim().toLowerCase(), team: state.profile.team.trim() };
-    post({ kind: 'response', poll_version: cfg.version, is_preview: PREVIEW, agent_token: AGENT_TOKEN, profile: profile, answers: answers })
+    post({ kind: 'response', poll_version: cfg.version, is_preview: PREVIEW, profile: profile, answers: answers })
       .then(function () {
         save(storeKey + '-submitted', { profile: profile, answers: answers, at: new Date().toISOString() });
         try { localStorage.removeItem(storeKey + '-draft'); } catch (e) {}

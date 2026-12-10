@@ -6,7 +6,6 @@ A short mobile poll for the brokerage's luxury agents, ahead of a brokerage-paid
 |---|---|
 | `index.html` | The poll. Renders every screen from `questions.json`. |
 | `index.html?preview=1` | Preview for Gina: gold "Preview" ribbon, a "Suggest a change" link on every screen, answers stored as previews and never counted. |
-| `index.html?a=<token>` | Personal link: pre-fills name, email and team from the agent list in n8n. |
 | `results.html?key=<key>` | Results. Without the right key it shows nothing. The key is not in this repo. |
 
 ## Edit the questions
@@ -38,19 +37,19 @@ All of it is in n8n (james-edition.app.n8n.cloud, Perlin's personal project):
 |---|---|---|
 | RLP poll · submit | `POST /webhook/rlp-poll-submit` | Checks and saves votes and preview notes |
 | RLP poll · results | `GET /webhook/rlp-poll-results?key=` | Data for `results.html` |
-| RLP poll · agent lookup | `GET /webhook/rlp-poll-agent?a=` | Pre-fills personal links |
 
 | Data table | Holds |
 |---|---|
 | `rlp_poll_responses` | One row per email (`response_key` is `live:<email>`; previews are `preview:<email>`). Answers in `answers_json`. |
 | `rlp_poll_feedback` | Gina's preview notes, by screen. |
-| `rlp_poll_agents` | Optional agent list for personal links: `token`, `name`, `email`, `team`. |
 
 Voting again from the same email replaces the earlier answers. IP addresses are not used: agents on the office Wi-Fi share one.
 
-## Personal links
+## One link for everyone
 
-Add one row per agent to `rlp_poll_agents` with a random token of 12 characters or more (for example from `python3 -c "import secrets; print(secrets.token_urlsafe(9))"`). Send each agent `https://<site>/?a=<token>`. The results page then also lists who hasn't voted.
+Every agent gets the same link (or the QR code) and is asked to answer once. Voting again from the same email replaces the earlier answers. To show an answer-by date on the first screen, set `settings.deadline` in `questions.json`, for example `"Friday 9 January"`.
+
+The results page is for JamesEdition only. Gina gets a presentation once the poll closes.
 
 ## QR code
 

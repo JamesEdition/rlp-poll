@@ -3,9 +3,9 @@
   "settings": {
     "submit_url": "https://james-edition.app.n8n.cloud/webhook/rlp-poll-submit",
     "results_url": "https://james-edition.app.n8n.cloud/webhook/rlp-poll-results",
-    "agent_url": "https://james-edition.app.n8n.cloud/webhook/rlp-poll-agent",
     "client_name": "Royal LePage Real Estate Associates",
-    "storage_key": "rlp-poll-2027"
+    "storage_key": "rlp-poll-2027",
+    "deadline": ""
   },
   "screens": [
     {
@@ -14,6 +14,7 @@
       "title": "Shape Your 2027 JamesEdition Membership",
       "body": "Royal LePage Real Estate Associates × JamesEdition",
       "note": "Your answers are shared with your brokerage leadership and JamesEdition.",
+      "once": "Please answer once. If you change your mind, answer again with the same email and we keep your latest answers.",
       "time": "About 3 minutes"
     },
     {
@@ -48,7 +49,7 @@
       "id": "q2_threshold",
       "type": "single",
       "title": "What should count as luxury at our brokerage?",
-      "options": ["CAD 1M+", "CAD 1.5M+", "CAD 2M+", "CAD 3M+", "CAD 5M+"],
+      "options": ["CAD 1M+", "CAD 1.5M+", "CAD 2M+", "CAD 2.5M+"],
       "required": true
     },
     {
@@ -106,8 +107,8 @@
       "id": "info_newsletter",
       "type": "info",
       "visual": "newsletter",
-      "image": "",
-      "title": "Our Weekly Newsletter Reaches 1.3M Subscribers",
+      "image": "assets/newsletter-example.jpg",
+      "title": "Our Weekly Newsletter Reaches 1.4M Readers",
       "body": "Editorial pieces written by our copywriters: standout homes, market insights and broker interviews."
     },
     {

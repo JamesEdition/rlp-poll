@@ -157,16 +157,6 @@
     h += '</tbody></table></div>';
     if (!rows.length) h += '<p class="empty">No responses yet.</p>';
 
-    var agents = data.agents || [];
-    if (agents.length) {
-      var voted = {}; rows.forEach(function (r) { voted[(r.email || '').toLowerCase()] = 1; });
-      var waiting = agents.filter(function (a) { return !voted[(a.email || '').toLowerCase()]; });
-      h += '<h2>Not Voted Yet</h2>';
-      h += waiting.length ? '<div class="scroll"><table><thead><tr><th>Name</th><th>Team</th><th>Email</th><th></th></tr></thead><tbody>' + waiting.map(function (a) {
-        return '<tr><td>' + esc(a.name) + '</td><td>' + esc(a.team) + '</td><td>' + esc(a.email) + '</td><td><span class="pill wait">Waiting</span></td></tr>';
-      }).join('') + '</tbody></table></div>' : '<p class="empty">Everyone on the list has voted.</p>';
-    }
-
     var fb = data.feedback || [];
     var screenTitle = {}; q.screens.forEach(function (s, i) { screenTitle[s.id] = (i) + '. ' + s.title; });
     h += '<h2>Preview Feedback</h2>';
